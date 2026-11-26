@@ -1,0 +1,427 @@
+/* مرتلين بالروح والذهن أيضا — v3 (Coptic Reader style) */
+@font-face { font-family: 'FreeSerifCoptic'; src: url('../assets/fonts/FreeSerif.ttf'); }
+@font-face { font-family: 'Naskh'; src: url('../assets/fonts/NotoNaskhArabic-Regular-CZ0zOIZg.ttf'); }
+@font-face { font-family: 'Athanasius'; src: url('../assets/fonts/cs_new_athanasius-nu_AvsKi.ttf'); }
+
+:root {
+  --navy: #2b3a5e;
+  --navy-deep: #1c2947;
+  --navy-text: #243356;
+  --crimson: #8c1d1d;
+  --red: #c0392b;
+  --gold: #d4af37;
+  --beige: #efe8d8;
+  --ink: #232936;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Naskh', serif;
+  background-color: var(--beige);
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2734%27%20height%3D%2734%27%20viewBox%3D%270%200%2034%2034%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%232b3a5e%27%20stroke-opacity%3D%270.038%27%20stroke-width%3D%271.1%27%3E%3Cpath%20d%3D%27M15.6%2017%20L14.8%209.8%20L14%204%20L20%204%20L19.2%209.8%20L18.4%2017%20Z%27%2F%3E%3Cpath%20d%3D%27M15.6%2017%20L14.8%2024.2%20L14%2030%20L20%2030%20L19.2%2024.2%20L18.4%2017%20Z%27%2F%3E%3Cpath%20d%3D%27M17%2015.6%20L9.8%2014.8%20L4%2014%20L4%2020%20L9.8%2019.2%20L17%2018.4%20Z%27%2F%3E%3Cpath%20d%3D%27M17%2015.6%20L24.2%2014.8%20L30%2014%20L30%2020%20L24.2%2019.2%20L17%2018.4%20Z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.9;
+}
+
+/* ---------- splash ---------- */
+#splash {
+  position: fixed; inset: 0; z-index: 50;
+  background: var(--navy-deep);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px;
+}
+#splash .splash-cross { width: 46px; height: 46px; position: relative; }
+#splash .splash-cross::before, #splash .splash-cross::after {
+  content: ''; position: absolute; background: var(--gold); border-radius: 4px;
+}
+#splash .splash-cross::before { left: 19px; top: 0; width: 8px; height: 46px; }
+#splash .splash-cross::after { left: 4px; top: 12px; width: 38px; height: 8px; }
+#splash .splash-title { font-size: 21px; font-weight: bold; color: var(--gold); }
+#splash .splash-sub { font-size: 14px; color: #8f9cc0; }
+
+/* ---------- top banner (Coptic Reader style) ---------- */
+#topbar { position: sticky; top: 0; z-index: 20; }
+.banner {
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
+  padding: 8px 10px 10px;
+  position: relative;
+}
+.banner .app-title {
+  text-align: center;
+  font-size: 24px; font-weight: bold; color: #f4f6fc;
+  letter-spacing: .5px;
+}
+.banner .app-sub {
+  text-align: center;
+  font-size: 13px; color: #b9c4e2;
+}
+.banner .backbtn {
+  position: absolute; top: 8px; inset-inline-start: 8px;
+  display: none;
+  background: none; border: 1px solid var(--gold); border-radius: 6px;
+  color: var(--gold); font-size: 17px; line-height: 1;
+  padding: 2px 10px 4px; cursor: pointer; font-family: inherit;
+}
+.banner .backbtn.show { display: block; }
+
+main { max-width: 760px; margin: 0 auto; padding: 12px 12px 40px; }
+
+/* ---------- season/date banner ---------- */
+.season-banner {
+  background: var(--crimson);
+  border-radius: 4px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+.season-banner img {
+  width: 84px; height: 84px; object-fit: cover;
+  border: 2px solid var(--gold); border-radius: 3px;
+  flex-shrink: 0;
+}
+.season-banner .tx { text-align: center; flex: 1; }
+.season-banner .s1 { color: #f5d9d9; font-size: 15px; }
+.season-banner .s2 { color: #fff; font-size: 20px; font-weight: bold; }
+.season-banner .s3 { color: #f5d9d9; font-size: 15px; }
+
+/* ---------- framed content panel ---------- */
+.panel {
+  border: 2px solid var(--navy);
+  border-radius: 4px;
+  background: rgba(255,255,255,.25);
+  padding: 10px 12px 14px;
+}
+.panel-title {
+  color: var(--navy-text); font-size: 22px; font-weight: bold;
+  margin-bottom: 8px;
+}
+
+/* ---------- tile grid ---------- */
+.tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px 10px; }
+.tile { text-align: center; cursor: pointer; }
+.tile img {
+  width: 100%; aspect-ratio: 1; object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid rgba(43,58,94,.35);
+  box-shadow: 0 1px 4px rgba(0,0,0,.18);
+}
+.tile:active img { opacity: .8; }
+.tile .cap { color: var(--navy-text); font-size: 15px; margin-top: 4px; line-height: 1.4; }
+
+/* ---------- generic list rows (red underlined links) ---------- */
+.rlink {
+  display: block;
+  color: var(--red); font-size: 18px; font-weight: bold;
+  text-decoration: underline;
+  padding: 9px 4px;
+  cursor: pointer;
+}
+.rlink:active { opacity: .7; }
+.row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 4px;
+  border-bottom: 1px solid rgba(43,58,94,.18);
+  cursor: pointer;
+}
+.row:active { background: rgba(43,58,94,.06); }
+.row .t { flex: 1; font-size: 17px; color: var(--navy-text); font-weight: bold; }
+.row .s { font-size: 13px; color: #6d7690; font-weight: normal; }
+.row .chev { color: var(--crimson); font-size: 20px; }
+
+h2.group {
+  color: var(--navy-text); font-size: 20px; font-weight: bold;
+  margin: 14px 2px 4px;
+}
+
+/* ---------- today / readings ---------- */
+.date-nav {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--navy);
+  border-radius: 4px;
+  padding: 8px 6px; margin-bottom: 12px;
+}
+.date-nav button {
+  background: none; color: var(--gold);
+  border: 1px solid var(--gold); border-radius: 4px;
+  font-family: inherit; font-size: 14px;
+  padding: 4px 10px; cursor: pointer;
+}
+.date-nav .cur { flex: 1; text-align: center; }
+.date-nav .cur .g { font-size: 13px; color: #b9c4e2; }
+.date-nav .cur .c { font-size: 16px; font-weight: bold; color: var(--gold); }
+.date-nav .cur .f { font-size: 14px; color: #ffb3ab; font-weight: bold; }
+
+.lect-section { margin-bottom: 10px; }
+.lect-section > .head {
+  background: var(--navy);
+  border-radius: 4px;
+  color: #fff; padding: 7px 14px;
+  font-size: 17px; font-weight: bold;
+  cursor: pointer; display: flex; align-items: center;
+}
+.lect-section > .head .chev { margin-inline-start: auto; font-size: 14px; color: var(--gold); }
+.lect-section > .body { padding: 6px 6px 2px; display: none; }
+.lect-section.open > .body { display: block; }
+
+.sub-title {
+  color: var(--crimson); font-weight: bold; font-size: 18px;
+  margin: 12px 0 4px;
+}
+.reading { margin: 10px 0 16px; }
+.reading .rtype {
+  display: inline-block;
+  color: var(--crimson); border: 1px solid var(--crimson);
+  font-size: 13px; border-radius: 4px;
+  padding: 0 10px; margin-bottom: 4px;
+}
+.reading .ref { color: var(--crimson); font-weight: bold; font-size: 15px; }
+.reading .intro { color: var(--red); font-size: 15px; margin: 4px 0; }
+.reading .text { text-align: justify; color: var(--ink); }
+.reading .conc { color: var(--red); font-size: 15px; margin-top: 4px; }
+.vnum { color: var(--crimson); font-size: 12px; font-weight: bold; padding: 0 2px; }
+
+.synax-story { margin: 8px 0 14px; }
+.synax-story .st { color: var(--crimson); font-weight: bold; font-size: 18px; margin-bottom: 4px; }
+.synax-story .sh { text-align: justify; font-size: 16px; color: var(--ink); }
+.synax-story .sh p { margin-bottom: 8px; }
+
+/* ---------- bible ---------- */
+.ch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 7px; margin-top: 8px; }
+.ch-cell {
+  border: 1px solid var(--navy); border-radius: 4px;
+  text-align: center; padding: 7px 0; font-size: 16px; font-weight: bold;
+  color: var(--navy-text); cursor: pointer; background: rgba(255,255,255,.4);
+}
+.ch-cell:active { background: var(--navy); color: #fff; }
+.chapter-body { padding: 8px 4px; text-align: justify; }
+.chapter-head {
+  background: var(--navy); border-radius: 4px;
+  color: #fff; padding: 7px 10px;
+  font-size: 17px; font-weight: bold; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.chapter-head button {
+  background: none; color: var(--gold);
+  border: 1px solid var(--gold); border-radius: 4px;
+  font-family: inherit; font-size: 15px; padding: 2px 12px; cursor: pointer;
+}
+.chapter-head .t { flex: 1; text-align: center; }
+
+/* ---------- agpeya ---------- */
+.agb-hour-card .tm { font-size: 13px; color: #6d7690; font-weight: normal; }
+.agb-sec { margin-bottom: 14px; }
+.agb-sec .st { color: var(--crimson); font-weight: bold; font-size: 18px; margin-bottom: 4px; }
+.agb-sec .sc { text-align: justify; }
+.agb-sec .sc p { margin-bottom: 6px; }
+
+/* ---------- hymns ---------- */
+.hymn-tabs { display: flex; gap: 5px; margin: 8px 0 12px; }
+.hymn-tabs button {
+  flex: 1; font-family: inherit; font-size: 14px;
+  padding: 6px 0; border-radius: 4px; cursor: pointer;
+  border: 1px solid var(--navy); background: rgba(255,255,255,.4); color: var(--navy-text); font-weight: bold;
+}
+.hymn-tabs button.on { background: var(--navy); color: var(--gold); }
+.tx-para { margin-bottom: 14px; }
+.tx-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.tx-cols.single { grid-template-columns: 1fr; }
+.tx-cols.both .tx-col.arabic { border-inline-end: 1px solid rgba(43, 58, 94, .35); padding-inline-end: 14px; }
+.tx-cols.both .tx-col.coptic { padding-inline-start: 14px; }
+.tx-col { padding: 4px 2px; }
+.tx-col .lang { font-size: 12px; color: #6d7690; margin-bottom: 2px; }
+.tx-col.coptic { direction: ltr; text-align: left; font-family: 'Athanasius', 'FreeSerifCoptic', serif; color: var(--navy-text); font-weight: bold; font-size: 18px; }
+.tx-col.arabic { text-align: right; color: var(--ink); }
+
+.hazzat-box {
+  direction: ltr; text-align: left;
+  padding: 8px 4px;
+  font-size: 21px; line-height: 2.1; overflow-x: auto;
+}
+.hazzat-box .CopticFont { font-family: 'Athanasius'; color: var(--navy-text); font-weight: bold; }
+.hazzat-soon { color: #6d7690; text-align: center; padding: 24px 0; font-size: 16px; }
+.music-page, .shorot-page { width: 100%; background: none; border-radius: 0; margin-bottom: 10px; box-shadow: none; mix-blend-mode: multiply; }
+.credit-line { font-size: 13px; color: #6d7690; text-align: center; margin: 4px 0 12px; }
+.var-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.var-pills button {
+  font-family: inherit; font-size: 13px; padding: 3px 12px;
+  border-radius: 20px; border: 1px solid var(--navy); background: rgba(255,255,255,.4); color: var(--navy-text); cursor: pointer;
+}
+.var-pills button.on { background: var(--navy); color: #fff; }
+
+/* ---------- synax ---------- */
+.month-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 7px; }
+.month-cell {
+  border: 1px solid var(--navy); border-radius: 4px;
+  text-align: center; padding: 9px 4px;
+  font-size: 16px; font-weight: bold; color: var(--navy-text); cursor: pointer;
+  background: rgba(255,255,255,.4);
+}
+.month-cell:active { background: var(--navy); color: #fff; }
+
+.empty-note { text-align: center; color: #6d7690; padding: 30px 0; }
+
+/* ---------- v4: كتب الهزات ---------- */
+.book-search {
+  width: 100%; box-sizing: border-box; margin: 8px 0 12px; padding: 10px 12px;
+  border: 2px solid #1c2947; border-radius: 10px; font-size: 17px; font-family: inherit;
+  background: #fffdf6; color: #1c2947; direction: rtl;
+}
+.book-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+}
+.book-cell { position: relative; border: none; border-radius: 0; overflow: hidden; background: none; }
+.book-cell img { width: 100%; display: block; mix-blend-mode: multiply; }
+.book-cell .pgnum {
+  position: absolute; bottom: 4px; inset-inline-start: 4px; background: rgba(28,41,71,.85);
+  color: #f5edd6; font-size: 13px; padding: 1px 8px; border-radius: 8px;
+}
+.page-nav { display: flex; gap: 8px; justify-content: center; margin: 10px 0; }
+.navbtn {
+  background: #1c2947; color: #f5edd6; border: none; border-radius: 10px;
+  padding: 9px 16px; font-size: 15px; font-family: inherit; cursor: pointer;
+}
+.navbtn:disabled { opacity: .4; }
+.book-row { display: flex; align-items: center; gap: 10px; }
+.book-thumb { width: 56px; height: 76px; object-fit: cover; border-radius: 6px; border: none; flex: none; mix-blend-mode: multiply; }
+.book-mid { flex: 1; min-width: 0; }
+
+/* prayer texts (liturgies / tasbeha) */
+.prayer-text { padding: 4px 16px 24px; }
+.prayer-line { font-size: 17px; line-height: 1.9; color: #3a2e1e; margin: 2px 0; text-align: right; }
+.prayer-role { font-size: 15px; font-weight: 700; color: #8f1f1f; margin: 12px 0 2px; }
+.prayer-text .prayer-role:first-child { margin-top: 4px; }
+
+/* shorot library */
+.shorot-sub { padding: 14px 20px 4px; font-size: 14px; font-weight: 700; color: var(--red); }
+.shorot-open { display: block; margin: 10px 16px 0; padding: 10px 14px; width: calc(100% - 32px); background: #8f1f1f; color: #fff; border: 0; border-radius: 8px; font-size: 15px; font-weight: 700; font-family: inherit; }
+
+/* ---------- slide-out hymn drawer ---------- */
+.banner .drawerbtn {
+  position: absolute; top: 8px; inset-inline-end: 8px;
+  display: none;
+  background: none; border: 1px solid var(--gold); border-radius: 6px;
+  color: var(--gold); font-size: 19px; line-height: 1;
+  padding: 1px 9px 3px; cursor: pointer; font-family: inherit;
+}
+.banner .drawerbtn.show { display: block; }
+#drawer-overlay {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(15, 20, 35, .45);
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+#drawer {
+  position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 71;
+  width: 84%; max-width: 350px;
+  background: var(--beige);
+  display: flex; flex-direction: column;
+  box-shadow: -4px 0 16px rgba(0, 0, 0, .35);
+  transform: translateX(110%); transition: transform .28s ease;
+}
+body.drawer-open #drawer { transform: none; }
+body.drawer-open #drawer-overlay { opacity: 1; pointer-events: auto; }
+.drawer-head {
+  background: var(--navy); color: #fff;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px; border-bottom: 3px solid var(--gold);
+}
+.drawer-head .t { flex: 1; font-size: 17px; font-weight: bold; }
+.drawer-close {
+  background: none; border: 0; color: var(--gold);
+  font-size: 26px; line-height: 1; cursor: pointer; padding: 0 6px; font-family: inherit;
+}
+.drawer-search {
+  margin: 10px 12px; padding: 9px 12px;
+  border: 2px solid var(--navy); border-radius: 10px;
+  font-size: 15px; font-family: inherit; background: #fffdf7; color: var(--ink);
+}
+#drawer-list { flex: 1; overflow-y: auto; padding: 0 10px 16px; -webkit-overflow-scrolling: touch; }
+.drawer-group {
+  color: var(--crimson); font-weight: bold; font-size: 15px;
+  margin: 14px 4px 6px; padding-bottom: 3px;
+  border-bottom: 1px solid rgba(140, 29, 29, .25);
+}
+.drawer-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 8px; cursor: pointer;
+  border-bottom: 1px solid rgba(43, 58, 94, .12);
+}
+.drawer-row:active { background: rgba(43, 58, 94, .08); }
+.drawer-row.cur { background: rgba(43, 58, 94, .10); border-radius: 8px; }
+.drawer-row .t { flex: 1; font-size: 15px; color: var(--navy-text); font-weight: bold; }
+.drawer-row .s { font-size: 12px; color: #6d7690; }
+.drawer-row .mark { color: var(--crimson); font-size: 11px; font-weight: bold; }
+
+/* ---------- shorot on/off switch ---------- */
+.shorot-toggle { display: flex; align-items: center; gap: 10px; margin: 2px 2px 10px; }
+.shorot-toggle .lbl { flex: 1; font-size: 14px; color: var(--navy-text); font-weight: bold; }
+.switch {
+  width: 48px; height: 26px; border-radius: 14px;
+  border: 2px solid var(--navy); background: #fffdf7;
+  position: relative; cursor: pointer; padding: 0; font-family: inherit;
+}
+.switch .knob {
+  position: absolute; top: 2px; inset-inline-start: 3px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #9aa3ba; transition: inset-inline-start .18s, background .18s;
+}
+.switch.on { background: var(--navy); }
+.switch.on .knob { background: var(--gold); inset-inline-start: 23px; }
+
+/* ---------- v7: Coptic Reader drawer + stronger divider ---------- */
+#drawer-banner {
+  margin: 10px 12px 8px; padding: 12px 14px;
+  background: var(--crimson); color: #f7ecec; border-radius: 8px;
+  text-align: center; line-height: 1.7;
+}
+#drawer-banner .s1 { font-size: 15px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 4px; margin-bottom: 4px; }
+#drawer-banner .s2 { font-size: 17px; font-weight: bold; }
+#drawer-banner .s3 { font-size: 13px; opacity: .92; }
+.drawer-row.folder { align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid rgba(43,58,94,.14); }
+.drawer-row.folder .fi { width: 30px; height: 30px; object-fit: cover; border-radius: 6px; }
+.drawer-row.folder .chev { color: var(--navy-text); font-size: 18px; }
+
+/* clearer Coptic | Arabic divider */
+.tx-cols.both .tx-col.arabic { border-inline-end: 1px solid rgba(43, 58, 94, .55); padding-inline-end: 14px; }
+.pascha-note { font-size: 14px; color: #6d7690; margin: 6px 0; line-height: 1.8; }
+.pascha-head { font-size: 16px; font-weight: bold; color: var(--navy-text); margin: 12px 0 4px; }
+
+.mode-banner {
+  background: var(--crimson);
+  color: #fff;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 0 14px 10px;
+  text-align: center;
+  font-weight: bold;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+
+.mode-banner {
+  background: var(--crimson);
+  color: #fff;
+  border-radius: 4px;
+  padding: 10px 14px;
+  margin: 0 14px 10px;
+  text-align: center;
+  font-weight: bold;
+  box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+.hz-row { background: #f4ead2; }
+.hz-row .s { color: #8a6d1d; font-weight: bold; }
+.tx-col.coptic-ar { direction: rtl; text-align: right; color: var(--navy-text); font-weight: 600; padding-inline-start: 14px; }
+.prayer-text .tx-cols { margin: 6px 0; }
+.prayer-text .tx-col { font-size: 16px; line-height: 1.85; }
+
+/* ---------- sticky reader bar with parts dropdown ---------- */
+.reader-bar { position: sticky; top: 63px; z-index: 15; display: flex; gap: 6px; align-items: center;
+  background: #0e1730; padding: 6px 4px; border-bottom: 2px solid var(--gold); }
+.reader-bar .rb-btn { flex: 0 0 auto; background: var(--navy); color: #f4f6fc; border: 1px solid var(--gold);
+  border-radius: 8px; padding: 7px 10px; font-family: 'Naskh'; font-size: 14px; }
+.reader-bar .rb-select { flex: 1 1 auto; min-width: 0; background: var(--navy); color: var(--gold);
+  border: 1px solid var(--gold); border-radius: 8px; padding: 7px 8px; font-family: 'Naskh';
+  font-size: 15px; font-weight: bold; }
+.reader-bar .rb-select option { color: #f4f6fc; background: var(--navy); }

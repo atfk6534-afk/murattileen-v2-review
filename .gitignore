@@ -1,0 +1,12 @@
+# build outputs
+build/
+gen/
+classes/
+*.apk
+*.idsig
+*.zip
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
