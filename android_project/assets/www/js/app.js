@@ -106,6 +106,27 @@ function resolvePassage(p) {
 }
 
 /* ---------- shorot on/off preference ---------- */
+var FONT_SCALE = 1;
+function applyFontScale() {
+  try { FONT_SCALE = +(localStorage.getItem('fontScale') || 1); } catch (e) { FONT_SCALE = 1; }
+  if (FONT_SCALE < 0 || FONT_SCALE > 3) FONT_SCALE = 1;
+  document.body.classList.remove('fs-0', 'fs-2', 'fs-3');
+  if (FONT_SCALE !== 1) document.body.classList.add('fs-' + FONT_SCALE);
+}
+function setFontScale(i) { FONT_SCALE = i; try { localStorage.setItem('fontScale', String(i)); } catch (e) {} applyFontScale(); }
+function fontRow() {
+  var row = el('div', 'font-row');
+  row.appendChild(el('div', 'lbl', 'حجم الخط'));
+  ['صغير', 'عادي', 'كبير', 'أكبر'].forEach(function (t, i) {
+    var b = el('button', FONT_SCALE === i ? 'on' : '', t);
+    b.addEventListener('click', function () {
+      setFontScale(i);
+      row.querySelectorAll('button').forEach(function (x, xi) { x.classList.toggle('on', xi === i); });
+    });
+    row.appendChild(b);
+  });
+  return row;
+}
 var SHOROT_ON = true;
 try { SHOROT_ON = localStorage.getItem('shorotMode') !== 'off'; } catch (e) {}
 function setShorotMode(on) { SHOROT_ON = on; try { localStorage.setItem('shorotMode', on ? 'on' : 'off'); } catch (e) {} }
@@ -122,10 +143,18 @@ function shorotToggleRow() {
 
 /* ---------- routing ---------- */
 var navDepth = 0;
-function go(hash) { location.hash = hash; }
+function go(hash) { navDepth++; location.hash = hash; }
 window.addEventListener('hashchange', render);
 window.addEventListener('popstate', function () { navDepth = Math.max(0, navDepth - 1); });
+function setBannerH() {
+  var b = document.querySelector('.banner');
+  if (b) document.documentElement.style.setProperty('--bannerh', b.offsetHeight + 'px');
+}
+window.addEventListener('resize', setBannerH);
 document.addEventListener('DOMContentLoaded', function () {
+  setBannerH();
+  setTimeout(setBannerH, 300);
+  applyFontScale();
   document.getElementById('backbtn').addEventListener('click', function () {
     if (navDepth > 1) history.back(); else go('#/');
   });
@@ -233,13 +262,13 @@ var SECTIONS = [
   ['agpeya', 'أجبية', 'assets/img/agpeya.jpg'],
   ['tasbeha', 'الابصلمودية', 'assets/img/tasbeha.jpg'],
   ['today', 'القراءات', 'assets/img/today.jpg'],
-  ['tasbeha-today', 'تسبحة اليوم', 'assets/img/tasbeha.jpg'],
-  ['liturgy-today', 'قداس اليوم', 'assets/img/liturgies.jpg'],
+  ['tasbeha-today', 'تسبحة اليوم', 'assets/img/tasbeha_today.jpg'],
+  ['liturgy-today', 'قداس اليوم', 'assets/img/liturgy_today.jpg'],
   ['bible', 'الكتاب المقدس', 'assets/img/bible.jpg'],
   ['hymns', 'مناسبات', 'assets/img/hymns.jpg'],
-  ['hymns/glorifications', 'مدائح', 'assets/img/hymns.jpg'],
+  ['hymns/glorifications', 'مدائح', 'assets/img/madayeh.jpg'],
   ['synax', 'السنكسار', 'assets/img/synax.jpg'],
-  ['sources', 'المصادر', 'assets/img/shorot.jpg'],
+  ['sources', 'المصادر', 'assets/img/sources.jpg'],
   ['shorot', 'الهزات', 'assets/img/shorot.jpg']
 ];
 function drawerMode(r) { return 'main'; }
@@ -300,6 +329,9 @@ function openDrawer() {
     row.addEventListener('click', function () { closeDrawer(); go(route); });
     list.appendChild(row);
   });
+  var fr = document.querySelector('#drawer .font-row');
+  if (fr) fr.remove();
+  document.getElementById('drawer-list').parentNode.insertBefore(fontRow(), document.getElementById('drawer-list'));
   document.getElementById('drawer-search').value = '';
   document.body.classList.add('drawer-open');
 }
@@ -394,13 +426,13 @@ function renderHome(main) {
     ['agpeya', 'أجبية', 'assets/img/agpeya.jpg'],
     ['tasbeha', 'الابصلمودية', 'assets/img/tasbeha.jpg'],
     ['today', 'القراءات', 'assets/img/today.jpg'],
-    ['tasbeha-today', 'تسبحة اليوم', 'assets/img/tasbeha.jpg'],
-    ['liturgy-today', 'قداس اليوم', 'assets/img/liturgies.jpg'],
+    ['tasbeha-today', 'تسبحة اليوم', 'assets/img/tasbeha_today.jpg'],
+    ['liturgy-today', 'قداس اليوم', 'assets/img/liturgy_today.jpg'],
     ['bible', 'الكتاب المقدس', 'assets/img/bible.jpg'],
     ['hymns', 'مناسبات', 'assets/img/hymns.jpg'],
-    ['hymns/glorifications', 'مدائح', 'assets/img/hymns.jpg'],
+    ['hymns/glorifications', 'مدائح', 'assets/img/madayeh.jpg'],
     ['synax', 'السنكسار', 'assets/img/synax.jpg'],
-    ['sources', 'المصادر', 'assets/img/shorot.jpg'],
+    ['sources', 'المصادر', 'assets/img/sources.jpg'],
     ['shorot', 'الهزات', 'assets/img/shorot.jpg']
   ].forEach(function (s) {
     var t = el('div', 'tile');
@@ -1715,6 +1747,7 @@ function renderBook(main, bid) {
       var img = el('img');
       img.src = b.dir + '/p-' + String(p).padStart(3, '0') + '.webp';
       img.loading = 'lazy'; img.alt = 'صفحة ' + arNum(p);
+      img.onerror = function () { img.style.display = 'none'; cell.appendChild(el('div', 'empty-note', 'تعذر تحميل الصفحة')); };
       cell.appendChild(img);
       cell.appendChild(el('div', 'pgnum', arNum(p)));
       cell.addEventListener('click', function () { go('#/book/' + bid + '/' + p); });
@@ -1766,6 +1799,7 @@ function renderBookPage(main, bid, pg, rangeStr) {
   main.appendChild(nav);
   var img = el('img', 'shorot-page');
   img.src = b.dir + '/p-' + String(pg).padStart(3, '0') + '.webp';
+  img.onerror = function () { img.style.display = 'none'; main.appendChild(el('div', 'empty-note', 'تعذر تحميل الصفحة')); };
   main.appendChild(img);
   main.appendChild(el('div', 'credit-line', esc(b.credit)));
   main.appendChild(nav.cloneNode(true));
@@ -1867,3 +1901,58 @@ function renderSynaxDay(main, m, d) {
     main.appendChild(st);
   });
 }
+
+/* ---------- v2.8.0: fullscreen page viewer ---------- */
+var PVZ = [1, 1.5, 2, 3];
+function pvEls() {
+  var v = document.getElementById('page-viewer');
+  return { v: v, body: v.querySelector('.pv-body'), img: v.querySelector('.pv-body img'),
+    cap: v.querySelector('.pv-cap'), prev: v.querySelector('.pv-prev'), next: v.querySelector('.pv-next') };
+}
+function pvSetZoom(P, z) {
+  P.img.style.width = Math.round(P.body.clientWidth * z) + 'px';
+}
+function openPageViewer(src, cap, bookCtx) {
+  var P = pvEls();
+  var zi = 0;
+  P.img.src = src;
+  P.img.style.width = '100%';
+  P.cap.textContent = cap || '';
+  function navEnabled() { return !!bookCtx; }
+  P.prev.style.display = navEnabled() ? '' : 'none';
+  P.next.style.display = navEnabled() ? '' : 'none';
+  P.prev.disabled = bookCtx ? bookCtx.pg <= bookCtx.lo : true;
+  P.next.disabled = bookCtx ? bookCtx.pg >= bookCtx.hi : true;
+  P.prev.onclick = function () { if (bookCtx && bookCtx.pg > bookCtx.lo) { closePageViewer(); go('#/book/' + bookCtx.bid + '/' + (bookCtx.pg - 1) + bookCtx.suffix); } };
+  P.next.onclick = function () { if (bookCtx && bookCtx.pg < bookCtx.hi) { closePageViewer(); go('#/book/' + bookCtx.bid + '/' + (bookCtx.pg + 1) + bookCtx.suffix); } };
+  P.v.querySelector('.pv-close').onclick = closePageViewer;
+  P.v.querySelector('.pv-zin').onclick = function () { zi = Math.min(zi + 1, PVZ.length - 1); pvSetZoom(P, PVZ[zi]); };
+  P.v.querySelector('.pv-zout').onclick = function () { zi = Math.max(zi - 1, 0); pvSetZoom(P, PVZ[zi]); };
+  var lastTap = 0;
+  P.img.onclick = function () {
+    var now = Date.now();
+    if (now - lastTap < 320) { zi = zi === 0 ? 2 : 0; pvSetZoom(P, PVZ[zi]); }
+    lastTap = now;
+  };
+  P.v.classList.add('open');
+}
+function closePageViewer() { pvEls().v.classList.remove('open'); }
+window.addEventListener('hashchange', closePageViewer);
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('app').addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || t.tagName !== 'IMG') return;
+    if (!(t.classList.contains('shorot-page') || t.classList.contains('music-page'))) return;
+    var r = route();
+    var ctx = null;
+    if (r[0] === 'book' && r[2]) {
+      var b = bookById(r[1]);
+      if (b) {
+        var lo = 1, hi = b.pages, suffix = '';
+        if (r[3]) { var mm = /^(\d+)-(\d+)$/.exec(r[3]); if (mm) { lo = Math.max(1, +mm[1]); hi = Math.min(b.pages, +mm[2]); suffix = '/' + r[3]; } }
+        ctx = { bid: r[1], pg: +r[2], lo: lo, hi: hi, suffix: suffix };
+      }
+    }
+    openPageViewer(t.src, t.alt || '', ctx);
+  });
+});
